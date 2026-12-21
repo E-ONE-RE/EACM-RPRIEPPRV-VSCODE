@@ -1,0 +1,25 @@
+# yaml-language-server: $schema=https://sap.github.io/ui5-tooling/schema/ui5.yaml.json
+
+specVersion: "4.0"
+metadata:
+  name: eacm.rpriepprv
+type: application
+builder:
+  resources:
+    excludes:
+      - /test/**
+      - /localService/**
+  customTasks:
+    - name: deploy-to-abap
+      afterTask: generateCachebusterInfo
+      configuration:
+        target:
+          url: https://f3b96e9b-c6cc-4932-b2d7-d7168392eb26.abap.eu10.hana.ondemand.com
+          authenticationType: reentranceTicket # SAML support for vscode
+        app:
+          name: /EACM/RPRIEPPRV
+          description: Tipo documento
+          package: /EACM/RPRIEPPRV
+          transport: H02K900291
+        exclude:
+          - /test/

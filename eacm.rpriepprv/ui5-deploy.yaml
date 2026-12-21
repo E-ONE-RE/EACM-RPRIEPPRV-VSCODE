@@ -20,7 +20,7 @@ builder:
           name: /EACM/RPRIEPPRV
           description: Report Riepilogo Provvigioni
           package: /EACM/RPRIEPPRV
-          transport: REPLACE_WITH_TRANSPORT
+          transport: DVLK900665
         exclude:
           - /test/
           - /localService/
