@@ -22,21 +22,23 @@ sap.ui.define([
     // Helper unico dell'invio mail per il List Report.
     // Il dataset non viene letto dalla tabella a video: si rimandano al backend i filtri attivi.
 
-    function _buildOptionsModel() {
+    function _buildOptionsModel(mDefaults) {
         return new JSONModel({
             DetailPrint: false,
             PrintWithDueDate: false,
 //          IncludeBlocked: false,
 //          IncludeAntMinReceived: false,
-            MailTitle: "",
-            MailBody: ""
+            //MailTitle: "",
+            //MailBody: ""
+            MailTitle: mDefaults.MailTitle ?? "",
+            MailBody: mDefaults.MailBody ?? ""
         });
     }
 
-    function _openSendOptionsDialog(oExtensionAPI) {
+    function _openSendOptionsDialog(oExtensionAPI, mDefaults) {
         // eslint-disable-next-line no-undef
         return new Promise(function (resolve) {
-            var oModel = _buildOptionsModel();
+            var oModel = _buildOptionsModel(mDefaults);
             var oDialog = new Dialog({
                 title: "{i18n>dialogTitle2}",
 				resizable: true,
@@ -415,13 +417,29 @@ sap.ui.define([
     return {
         // Nuovo flusso list report:
         // usa i filtri gia applicati sopra e chiede solo i 3 booleani di stampa.
-        runReportMailSending: async function (oExtensionAPI) {
-//          var userLang = sap.ui.getCore().getConfiguration().getLanguage();
-//                         'it-IT'  'en-US'  'de-DE'  'fr-FR'  'es-ES'
-            var mOptions = await _openSendOptionsDialog(oExtensionAPI);
+runReportMailSending: async function (oExtensionAPI) {
+            var oResponse = await fetch(MAIL_HTTP_URL, {
+                method: "GET",
+                credentials: "same-origin",
+                headers: {
+                    Accept: "application/json"
+                }
+            });
+
+            if (!oResponse.ok) {
+                throw new Error(
+                    "Impossibile caricare il modello e-mail (HTTP " +
+                    oResponse.status + ")."
+                );
+            }
+
+            var mDefaults = await oResponse.json();
+            var mOptions = await _openSendOptionsDialog(oExtensionAPI, mDefaults);
+
             if (!mOptions) {
                 return;
             }
+
             await _sendMailFromListReport(oExtensionAPI, mOptions);
         }
     };
